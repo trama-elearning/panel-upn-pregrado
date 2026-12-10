@@ -35,19 +35,21 @@ ESTADOS = {
     "IEAG4NK5JMAAAAAA": ("Sin iniciar",         "#9e9e9e", 0.00, 1),
     "IEAG4NK5JMHVHLJW": ("En producción",       "#26a69a", 0.15, 2),
     "IEAG4NK5JMHVH2K6": ("QA interno",          "#f4c430", 0.35, 3),
+    "IEAG4NK5JMHVH2LI": ("Correcciones QA",     "#ef8f3c", 0.45, 4),
     "IEAG4NK5JMHVH2LS": ("Validación UPN",      "#00838f", 0.60, 5),
     "IEAG4NK5JMHVH2L4": ("Correcciones",        "#e57373", 0.70, 6),
     "IEAG4NK5JMHVH2MG": ("Montaje Blackboard",  "#8d6e63", 0.80, 7),
+    "IEAG4NK5JMHVH2MQ": ("QA Blackboard",       "#a1887f", 0.88, 8),
+    "IEAG4NK5JMHVH2M2": ("Validación Blackboard UPN", "#5d4037", 0.94, 9),
     "IEAG4NK5JMHVHLJX": ("Completado",          "#2e7d32", 1.00, 10),
     # Estados estándar del workflow por defecto de Wrike
     "IEAG4NK5JMAAAAAB": ("Completado",          "#2e7d32", 1.00, 10),
     "IEAG4NK5JMAAAAAC": ("En pausa",            "#bdbdbd", 0.00, 11),
     "IEAG4NK5JMAAAAAD": ("Cancelado",           "#cfcfcf", 0.00, 12),
 }
-# Estados del flujo que todavía no tienen tareas y por lo tanto no conocemos
-# su id (Correcciones QA, QA BB, Validación BB UPN). Si aparecen, se muestran
-# con una etiqueta neutra en vez de romper el panel.
-DESCONOCIDO = ("En proceso", "#b0bec5", 0.50, 9)
+# Cualquier estado nuevo que se agregue al flujo de Wrike y no esté en la lista
+# se muestra con una etiqueta neutra en vez de romper el panel.
+DESCONOCIDO = ("En proceso", "#b0bec5", 0.50, 9.5)
 
 SLOTS = [
     ("Recepción material", "Material"),
