@@ -151,6 +151,7 @@ def recolectar():
         "avance": round(100 * suma / total) if total else 0,
         "recibido": recibido,
         "total_cursos": len(cursos_raw),
+        "completados": sum(1 for c in cursos if c["n"] and c["pct"] >= 100),
         "total": total,
     }
 
@@ -211,8 +212,10 @@ def construir_html(d, actualizado):
       '<div class="l">Avance promedio</div></div>')
     w(f'<div class="kpi"><div class="n">{pct_rec}</div>'
       '<div class="l">Cursos con material recibido</div></div>')
-    w(f'<div class="kpi"><div class="n">{d["total_cursos"]}</div>'
+    w(f'<div class="kpi"><div class="n">{d["total_cursos"] - d["completados"]}</div>'
       '<div class="l">Cursos en producción</div></div>')
+    w(f'<div class="kpi"><div class="n">{d["completados"]}</div>'
+      '<div class="l">Cursos completados</div></div>')
     w(f'<div class="kpi"><div class="n">{d["total"]}</div>'
       '<div class="l">Entregables en seguimiento</div></div>')
     w('</div>')
