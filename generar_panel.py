@@ -28,19 +28,22 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 # customStatusId de Wrike -> (etiqueta pública, color, peso de avance, orden)
+# Peso de cada etapa en el trabajo total: Producción 55, QA 10, Correcciones QA 5,
+# Validación UPN 10, Correcciones UPN 5, Montaje BB 10, QA BB 3, Validación BB UPN 2.
+# Un entregable suma las etapas ya pasadas más la mitad de la etapa en curso.
 # El flujo del tablero es:
 #   En producción → QA → Correcciones QA → Validación UPN → Correcciones UPN
 #   → Montaje BB → QA BB → Validación BB UPN → Completado
 ESTADOS = {
     "IEAG4NK5JMAAAAAA": ("Sin iniciar",         "#9e9e9e", 0.00, 1),
-    "IEAG4NK5JMHVHLJW": ("En producción",       "#26a69a", 0.15, 2),
-    "IEAG4NK5JMHVH2K6": ("QA interno",          "#f4c430", 0.35, 3),
-    "IEAG4NK5JMHVH2LI": ("Correcciones QA",     "#ef8f3c", 0.45, 4),
-    "IEAG4NK5JMHVH2LS": ("Validación UPN",      "#00838f", 0.60, 5),
-    "IEAG4NK5JMHVH2L4": ("Correcciones",        "#e57373", 0.70, 6),
-    "IEAG4NK5JMHVH2MG": ("Montaje Blackboard",  "#8d6e63", 0.80, 7),
-    "IEAG4NK5JMHVH2MQ": ("QA Blackboard",       "#a1887f", 0.88, 8),
-    "IEAG4NK5JMHVH2M2": ("Validación Blackboard UPN", "#5d4037", 0.94, 9),
+    "IEAG4NK5JMHVHLJW": ("En producción",       "#26a69a", 0.275, 2),
+    "IEAG4NK5JMHVH2K6": ("QA interno",          "#f4c430", 0.60, 3),
+    "IEAG4NK5JMHVH2LI": ("Correcciones QA",     "#ef8f3c", 0.675, 4),
+    "IEAG4NK5JMHVH2LS": ("Validación UPN",      "#00838f", 0.75, 5),
+    "IEAG4NK5JMHVH2L4": ("Correcciones",        "#e57373", 0.825, 6),
+    "IEAG4NK5JMHVH2MG": ("Montaje Blackboard",  "#8d6e63", 0.90, 7),
+    "IEAG4NK5JMHVH2MQ": ("QA Blackboard",       "#a1887f", 0.965, 8),
+    "IEAG4NK5JMHVH2M2": ("Validación Blackboard UPN", "#5d4037", 0.99, 9),
     "IEAG4NK5JMHVHLJX": ("Completado",          "#2e7d32", 1.00, 10),
     # Estados estándar del workflow por defecto de Wrike
     "IEAG4NK5JMAAAAAB": ("Completado",          "#2e7d32", 1.00, 10),
@@ -85,6 +88,15 @@ def api(path, params=None):
 def trozos(lista, n):
     for i in range(0, len(lista), n):
         yield lista[i:i + n]
+
+
+def pct(hecho, total):
+    """Porcentaje redondeado; solo muestra 100 % si está todo completado."""
+    if not total:
+        return 0
+    if hecho >= total - 1e-9:
+        return 100
+    return min(round(100 * hecho / total), 99)
 
 
 def estado_de(sid):
@@ -136,7 +148,7 @@ def recolectar():
                 suma += peso
                 fila["peso"] += peso
                 fila["n"] += 1
-        fila["pct"] = round(100 * fila["peso"] / fila["n"]) if fila["n"] else 0
+        fila["pct"] = pct(fila["peso"], fila["n"])
         cursos.append(fila)
 
     def num(c):
@@ -148,10 +160,10 @@ def recolectar():
     return {
         "cursos": cursos,
         "fases": fases,
-        "avance": round(100 * suma / total) if total else 0,
+        "avance": pct(suma, total),
         "recibido": recibido,
         "total_cursos": len(cursos_raw),
-        "completados": sum(1 for c in cursos if c["n"] and c["pct"] >= 100),
+        "completados": sum(1 for c in cursos if c["n"] and c["peso"] >= c["n"] - 1e-9),
         "total": total,
     }
 
